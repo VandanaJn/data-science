@@ -1,3 +1,7 @@
 earthengine-api
 ipykernel
 matplotlib
+geopy
+pytest
+black
+pylint
