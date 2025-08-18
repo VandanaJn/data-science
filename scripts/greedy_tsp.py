@@ -5,6 +5,7 @@ import random
 # Create a geolocator object for city name to coordinates conversion
 geolocator = Nominatim(user_agent="city_locator", timeout=10)
 
+
 def get_coord(city: str):
     """
     Get latitude and longitude for a given city name.
@@ -15,6 +16,7 @@ def get_coord(city: str):
         raise ValueError(f"Could not geocode city: {city}")
     return (location.latitude, location.longitude)
 
+
 def get_all_coords(cities):
     """
     Returns a dictionary mapping each city to its (latitude, longitude).
@@ -24,11 +26,13 @@ def get_all_coords(cities):
         coords[city] = get_coord(city)
     return coords
 
+
 def distance_in_miles(city1: str, city2: str, cities_coords):
     """
     Calculate the geodesic distance in miles between two cities using cached coordinates.
     """
     return geodesic(cities_coords[city1], cities_coords[city2]).miles
+
 
 def build_cities_routes(cities, cities_coords):
     """
@@ -46,6 +50,7 @@ def build_cities_routes(cities, cities_coords):
             cities_routes[c2][c1] = dist
     return cities_routes
 
+
 def visit_next(current, visited, cities_routes):
     """
     Select the next unvisited city with the shortest distance from the current city.
@@ -54,13 +59,16 @@ def visit_next(current, visited, cities_routes):
     """
     visited_cities = {city for city, _ in visited}
     unvisited = {
-        city: dist for city, dist in cities_routes[current].items() if city not in visited_cities
+        city: dist
+        for city, dist in cities_routes[current].items()
+        if city not in visited_cities
     }
     if not unvisited:
         return None
     minimum = min(unvisited, key=unvisited.get)
     visited.append((minimum, unvisited[minimum]))
     return minimum
+
 
 def find_shortest_route(cities, iterations=10):
     """
@@ -92,14 +100,22 @@ def find_shortest_route(cities, iterations=10):
             shortest_route = visited
     return shortest_route, shortest_dist
 
+
 # List of cities to visit
-cities = ['Fairfax VA', 'New York', 'Clifton VA USA', 'Ashburn VA USA', 'Boston, MA', 'Richmond, VA']
+cities_to_visit = [
+    "Fairfax VA",
+    "New York",
+    "Clifton VA USA",
+    "Ashburn VA USA",
+    "Boston, MA",
+    "Richmond, VA",
+]
 
 # Find and print the shortest route and its total distance
-shortest_route, shortest_dist = find_shortest_route(cities, iterations=4)
+best_route, best_dist = find_shortest_route(cities_to_visit, iterations=4)
 print("\nShortest Visit Order:")
-for i in range(1, len(shortest_route)):
-    from_city = shortest_route[i-1][0]
-    to_city, dist = shortest_route[i]
-    print(f"{from_city} → {to_city} = {dist:.2f} miles")
-print(f"\nShortest Total Distance: {shortest_dist:.2f} miles")
+for i in range(1, len(best_route)):
+    from_city = best_route[i - 1][0]
+    to_city, route_dist = best_route[i]
+    print(f"{from_city} → {to_city} = {route_dist:.2f} miles")
+print(f"\nShortest Total Distance: {best_dist:.2f} miles")
