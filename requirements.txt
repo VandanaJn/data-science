@@ -3,5 +3,6 @@ ipykernel
 matplotlib
 geopy
 pytest
+pytest-cov
 black
 pylint
